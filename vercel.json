@@ -5,8 +5,168 @@
     {
       "source": "/narratives/:path*",
       "headers": [
-        { "key": "X-Robots-Tag", "value": "noindex" }
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
       ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/shmex{/}?",
+      "destination": "/SHMEX/",
+      "permanent": false
+    },
+    {
+      "source": "/shmeX{/}?",
+      "destination": "/SHMEX/",
+      "permanent": false
+    },
+    {
+      "source": "/shmEx{/}?",
+      "destination": "/SHMEX/",
+      "permanent": false
+    },
+    {
+      "source": "/shmEX{/}?",
+      "destination": "/SHMEX/",
+      "permanent": false
+    },
+    {
+      "source": "/shMex{/}?",
+      "destination": "/SHMEX/",
+      "permanent": false
+    },
+    {
+      "source": "/shMeX{/}?",
+      "destination": "/SHMEX/",
+      "permanent": false
+    },
+    {
+      "source": "/shMEx{/}?",
+      "destination": "/SHMEX/",
+      "permanent": false
+    },
+    {
+      "source": "/shMEX{/}?",
+      "destination": "/SHMEX/",
+      "permanent": false
+    },
+    {
+      "source": "/sHmex{/}?",
+      "destination": "/SHMEX/",
+      "permanent": false
+    },
+    {
+      "source": "/sHmeX{/}?",
+      "destination": "/SHMEX/",
+      "permanent": false
+    },
+    {
+      "source": "/sHmEx{/}?",
+      "destination": "/SHMEX/",
+      "permanent": false
+    },
+    {
+      "source": "/sHmEX{/}?",
+      "destination": "/SHMEX/",
+      "permanent": false
+    },
+    {
+      "source": "/sHMex{/}?",
+      "destination": "/SHMEX/",
+      "permanent": false
+    },
+    {
+      "source": "/sHMeX{/}?",
+      "destination": "/SHMEX/",
+      "permanent": false
+    },
+    {
+      "source": "/sHMEx{/}?",
+      "destination": "/SHMEX/",
+      "permanent": false
+    },
+    {
+      "source": "/sHMEX{/}?",
+      "destination": "/SHMEX/",
+      "permanent": false
+    },
+    {
+      "source": "/Shmex{/}?",
+      "destination": "/SHMEX/",
+      "permanent": false
+    },
+    {
+      "source": "/ShmeX{/}?",
+      "destination": "/SHMEX/",
+      "permanent": false
+    },
+    {
+      "source": "/ShmEx{/}?",
+      "destination": "/SHMEX/",
+      "permanent": false
+    },
+    {
+      "source": "/ShmEX{/}?",
+      "destination": "/SHMEX/",
+      "permanent": false
+    },
+    {
+      "source": "/ShMex{/}?",
+      "destination": "/SHMEX/",
+      "permanent": false
+    },
+    {
+      "source": "/ShMeX{/}?",
+      "destination": "/SHMEX/",
+      "permanent": false
+    },
+    {
+      "source": "/ShMEx{/}?",
+      "destination": "/SHMEX/",
+      "permanent": false
+    },
+    {
+      "source": "/ShMEX{/}?",
+      "destination": "/SHMEX/",
+      "permanent": false
+    },
+    {
+      "source": "/SHmex{/}?",
+      "destination": "/SHMEX/",
+      "permanent": false
+    },
+    {
+      "source": "/SHmeX{/}?",
+      "destination": "/SHMEX/",
+      "permanent": false
+    },
+    {
+      "source": "/SHmEx{/}?",
+      "destination": "/SHMEX/",
+      "permanent": false
+    },
+    {
+      "source": "/SHmEX{/}?",
+      "destination": "/SHMEX/",
+      "permanent": false
+    },
+    {
+      "source": "/SHMex{/}?",
+      "destination": "/SHMEX/",
+      "permanent": false
+    },
+    {
+      "source": "/SHMeX{/}?",
+      "destination": "/SHMEX/",
+      "permanent": false
+    },
+    {
+      "source": "/SHMEx{/}?",
+      "destination": "/SHMEX/",
+      "permanent": false
     }
   ]
 }

@@ -352,7 +352,7 @@ Use the `export-recipe` skill in the recipe-scanner Claude session: "export [rec
 
 ### Unlisted — SHMEX (`SHMEX/index.html`)
 
-Standalone joke page at `/SHMEX/` ("The Shmexchange"): a fake live stock exchange pricing the 27 Nov 2026 prime-rib dinner. Not linked from any book or nav; `noindex`. Self-contained, reads colours from tokens via `getComputedStyle`.
+Standalone joke page at `/SHMEX/` ("The Shmexchange"): a fake live stock exchange pricing the 27 Nov 2026 prime-rib dinner. Not linked from any book or nav; `noindex`. Self-contained, reads colours from tokens via `getComputedStyle`. The URL is case-insensitive: `vercel.json` `redirects` sends every other casing of `/shmex` (31 variants, with or without trailing slash) to `/SHMEX/`.
 
 ## Content archetypes
 
