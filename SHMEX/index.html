@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>SHMEX — The Shmexchange</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&display=swap">
+<link rel="stylesheet" href="/style.css">
+<style>
+  body { line-height: 1.5; }
+  .wrap { max-width: var(--content-max); margin: 0 auto; padding: 48px 24px 80px; }
+  .eyebrow { font-style: italic; color: var(--gold); letter-spacing: 0.08em; font-size: 15px; }
+  h1 { font-weight: 500; color: var(--ink-bright); font-size: clamp(56px, 14vw, 120px); line-height: 1; letter-spacing: 0.04em; margin: 8px 0 4px; }
+  .sub { color: var(--ink-dim); font-style: italic; font-size: 20px; margin-bottom: 32px; }
+  .status { display: flex; align-items: center; gap: 10px; color: var(--ink-dim); font-size: 15px; border-top: 1px solid var(--ink-faint); border-bottom: 1px solid var(--ink-faint); padding: 10px 0; margin-bottom: 28px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); animation: pulse 1.6s infinite; }
+  @keyframes pulse { 50% { background: var(--green-dim); } }
+  .index { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; margin-bottom: 8px; }
+  .index .val { font-size: 56px; color: var(--ink-bright); font-weight: 500; font-variant-numeric: tabular-nums; }
+  .chg { font-size: 20px; font-variant-numeric: tabular-nums; }
+  .up { color: var(--green); } .down { color: var(--red); }
+  canvas { width: 100%; height: 140px; display: block; margin: 8px 0 32px; }
+  table { width: 100%; border-collapse: collapse; font-size: 18px; }
+  th { text-align: left; font-weight: 400; font-style: italic; color: var(--ink-dim); font-size: 14px; padding: 6px 0; border-bottom: 1px solid var(--ink-faint); }
+  td { padding: 12px 0; border-bottom: 1px solid var(--ink-faint); font-variant-numeric: tabular-nums; }
+  td.tk { color: var(--gold); letter-spacing: 0.06em; font-weight: 500; width: 22%; }
+  td.nm { color: var(--ink); }
+  td.px, th.r, td.c { text-align: right; }
+  td.px { color: var(--ink-bright); width: 18%; }
+  td.c { width: 16%; }
+  tr.flash td { background: var(--gold-tint); transition: background 0.6s; }
+  .news { margin-top: 40px; }
+  .news h2 { font-weight: 500; font-size: 22px; color: var(--ink-bright); margin-bottom: 12px; }
+  .news li { list-style: none; padding: 10px 0; border-bottom: 1px solid var(--ink-faint); color: var(--ink); }
+  .news li span { color: var(--ink-dim); font-style: italic; margin-right: 10px; font-size: 15px; }
+  .foot { margin-top: 48px; color: var(--ink-dim); font-size: 14px; font-style: italic; }
+  @media (max-width: 520px) { table { font-size: 16px; } td.nm { font-size: 15px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">Est. 27 November 2026 · Battersea</div>
+  <h1>SHMEX</h1>
+  <div class="sub">The Shmexchange. Where dinner is priced in real time.</div>
+
+  <div class="status"><span class="dot"></span><span id="clock">Market open</span></div>
+
+  <div class="index">
+    <span class="val" id="idx">1,000.00</span>
+    <span class="chg" id="idxchg">+0.00 (0.00%)</span>
+  </div>
+  <canvas id="chart"></canvas>
+
+  <table>
+    <thead><tr><th>Ticker</th><th>Asset</th><th class="r">Price</th><th class="r">Chg</th></tr></thead>
+    <tbody id="board"></tbody>
+  </table>
+
+  <div class="news">
+    <h2>Wire</h2>
+    <ul id="wire"></ul>
+  </div>
+
+  <div class="foot">SHMEX is not a real exchange. Nothing here is investment advice. All positions settle in second helpings.</div>
+</div>
+
+<script>
+const css = getComputedStyle(document.documentElement);
+const GOLD = css.getPropertyValue('--gold').trim();
+const GOLD_TINT = css.getPropertyValue('--gold-tint').trim();
+const FAINT = css.getPropertyValue('--ink-faint').trim();
+
+const assets = [
+  { tk: 'RIB',   nm: 'Prime Rib (bone-in)',       p: 412.50, v: 0.012, drift: 0.0006 },
+  { tk: 'JUS',   nm: 'Jus, house reduction',      p: 88.20,  v: 0.018, drift: 0.0004 },
+  { tk: 'POTX',  nm: 'Ksenia Potato Holdings',    p: 156.75, v: 0.015, drift: 0.0007 },
+  { tk: 'ROLL',  nm: 'Dinner Rolls ETF',          p: 23.40,  v: 0.025, drift: -0.0002 },
+  { tk: 'HRSD',  nm: 'Horseradish Futures',       p: 61.10,  v: 0.035, drift: 0.0001 },
+  { tk: 'VINO',  nm: 'Red Wine (open bottles)',   p: 47.90,  v: 0.02,  drift: -0.0009 },
+  { tk: 'GRVY',  nm: 'Gravy Boat Logistics',      p: 12.05,  v: 0.04,  drift: 0.0 },
+  { tk: 'BANT',  nm: 'Table Banter Index',        p: 300.00, v: 0.03,  drift: 0.0005 },
+  { tk: 'DSRT',  nm: 'Dessert (speculative)',     p: 99.99,  v: 0.05,  drift: 0.0003 },
+];
+assets.forEach(a => { a.open = a.p; });
+
+const headlines = [
+  'RIB rallies after reports of a perfect medium-rare interior.',
+  'Analysts upgrade POTX to "strong buy" on crispness fundamentals.',
+  'ROLL under pressure as guests discover they are filling.',
+  'VINO supply tightens; bottle count reportedly declining.',
+  'HRSD spikes on unexpected sinus-clearing event.',
+  'BANT surges: someone has brought up a controversial opinion.',
+  'Regulators confirm second helpings are not insider trading.',
+  'JUS hits all-time high after bread-dunking activity detected.',
+  'GRVY halted briefly after spill near table edge.',
+  'DSRT volatile amid rumours. Nobody will confirm whether there is dessert.',
+  'Market makers note twelve active participants and one carving knife.',
+  'SHMEX circuit breaker tripped by a toast. Trading resumes.',
+];
+
+const board = document.getElementById('board');
+assets.forEach(a => {
+  const tr = document.createElement('tr');
+  tr.innerHTML = `<td class="tk">${a.tk}</td><td class="nm">${a.nm}</td><td class="px"></td><td class="c"></td>`;
+  a.row = tr; board.appendChild(tr);
+});
+
+const fmt = n => n.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const idxOpen = 1000;
+let hist = [idxOpen];
+
+function gauss() { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+
+function indexValue() {
+  return idxOpen * assets.reduce((s, a) => s + a.p / a.open, 0) / assets.length;
+}
+
+function render() {
+  assets.forEach(a => {
+    const ch = (a.p - a.open) / a.open * 100;
+    const cls = ch >= 0 ? 'up' : 'down';
+    a.row.children[2].textContent = fmt(a.p);
+    a.row.children[3].innerHTML = `<span class="${cls}">${ch >= 0 ? '+' : ''}${ch.toFixed(2)}%</span>`;
+  });
+  const iv = indexValue();
+  const d = iv - idxOpen;
+  document.getElementById('idx').textContent = fmt(iv);
+  const el = document.getElementById('idxchg');
+  el.className = 'chg ' + (d >= 0 ? 'up' : 'down');
+  el.textContent = `${d >= 0 ? '+' : ''}${fmt(d)} (${(d / idxOpen * 100).toFixed(2)}%)`;
+  drawChart();
+}
+
+function tick() {
+  const a = assets[Math.floor(Math.random() * assets.length)];
+  a.p = Math.max(0.5, a.p * (1 + a.drift + a.v * gauss() * 0.5));
+  a.row.classList.add('flash');
+  setTimeout(() => a.row.classList.remove('flash'), 400);
+  hist.push(indexValue());
+  if (hist.length > 160) hist.shift();
+  render();
+}
+
+const cv = document.getElementById('chart');
+const ctx = cv.getContext('2d');
+function drawChart() {
+  const dpr = window.devicePixelRatio || 1;
+  const w = cv.clientWidth, h = cv.clientHeight;
+  if (cv.width !== w * dpr) { cv.width = w * dpr; cv.height = h * dpr; }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  const min = Math.min(...hist, idxOpen) - 2, max = Math.max(...hist, idxOpen) + 2;
+  const y = v => h - (v - min) / (max - min) * (h - 8) - 4;
+  const x = i => i / 159 * w;
+  ctx.strokeStyle = FAINT; ctx.setLineDash([3, 4]); ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(0, y(idxOpen)); ctx.lineTo(w, y(idxOpen)); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.beginPath();
+  hist.forEach((v, i) => i ? ctx.lineTo(x(i), y(v)) : ctx.moveTo(x(i), y(v)));
+  ctx.strokeStyle = GOLD; ctx.lineWidth = 1.75; ctx.stroke();
+  ctx.lineTo(x(hist.length - 1), h); ctx.lineTo(0, h); ctx.closePath();
+  ctx.fillStyle = GOLD_TINT; ctx.fill();
+}
+
+const wire = document.getElementById('wire');
+let hi = 0;
+function pushNews() {
+  const t = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  const li = document.createElement('li');
+  li.innerHTML = `<span>${t}</span>${headlines[hi++ % headlines.length]}`;
+  wire.prepend(li);
+  while (wire.children.length > 5) wire.lastChild.remove();
+}
+
+function clock() {
+  const t = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  document.getElementById('clock').textContent = `Market open · ${t} GMT · 12 participants`;
+}
+
+render(); pushNews(); pushNews(); clock();
+setInterval(tick, 700);
+setInterval(pushNews, 9000);
+setInterval(clock, 1000);
+window.addEventListener('resize', drawChart);
+</script>
+</body>
+</html>

@@ -350,6 +350,10 @@ JSON array: `[{ slug, name, description, categories, source }]`. Updated automat
 #### Adding a new recipe
 Use the `export-recipe` skill in the recipe-scanner Claude session: "export [recipe name] from [library] to the site". The skill writes the JSON file and updates the manifest. Then push to main to publish.
 
+### Unlisted — SHMEX (`SHMEX/index.html`)
+
+Standalone joke page at `/SHMEX/` ("The Shmexchange"): a fake live stock exchange pricing the 27 Nov 2026 prime-rib dinner. Not linked from any book or nav; `noindex`. Self-contained, reads colours from tokens via `getComputedStyle`.
+
 ## Content archetypes
 
 Content archetypes are self-contained CSS classes defined in `style.css` that provide complete rendering for a content type. Individual narrative pages set the archetype class on the rendered content div and need zero formatting CSS of their own.
